@@ -16,11 +16,11 @@ function handleOAuthBodyPOST($oauth_consumer_key, $oauth_consumer_secret)
     // print_r($request_headers);
 
     // Must reject application/x-www-form-urlencoded
-    if ($request_headers['Content-type'] == 'application/x-www-form-urlencoded' ) {
-        throw new Exception("OAuth request body signing must not use application/x-www-form-urlencoded");
+    if (($request_headers['Content-type'] ?? '') == 'application/x-www-form-urlencoded' ) {
+        throw new \Exception("OAuth request body signing must not use application/x-www-form-urlencoded");
     }
 
-    if (@substr($request_headers['Authorization'], 0, 6) == "OAuth ") {
+    if (substr($request_headers['Authorization'] ?? '', 0, 6) == "OAuth ") {
         $header_parameters = OAuthUtil::split_header($request_headers['Authorization']);
 
         // echo("HEADER PARMS=\n");
@@ -30,7 +30,7 @@ function handleOAuthBodyPOST($oauth_consumer_key, $oauth_consumer_secret)
     }
 
     if ( ! isset($oauth_body_hash)  ) {
-        throw new Exception("OAuth request body signing requires oauth_body_hash body");
+        throw new \Exception("OAuth request body signing requires oauth_body_hash body");
     }
 
     // Verify the message signature
@@ -49,9 +49,9 @@ function handleOAuthBodyPOST($oauth_consumer_key, $oauth_consumer_secret)
 
     try {
         $server->verify_request($request);
-    } catch (Exception $e) {
+    } catch (\Exception $e) {
         $message = $e->getMessage();
-        throw new Exception("OAuth signature failed: " . $message);
+        throw new \Exception("OAuth signature failed: " . $message);
     }
 
     $postdata = file_get_contents('php://input');
@@ -60,7 +60,7 @@ function handleOAuthBodyPOST($oauth_consumer_key, $oauth_consumer_secret)
     $hash = base64_encode(sha1($postdata, TRUE));
 
     if ( $hash != $oauth_body_hash ) {
-        throw new Exception("OAuth oauth_body_hash mismatch");
+        throw new \Exception("OAuth oauth_body_hash mismatch");
     }
 
     return $postdata;
@@ -130,11 +130,11 @@ function sendOAuthParamsPOST($method, $endpoint, $oauth_consumer_key, $oauth_con
     $ctx = stream_context_create($params);
     $fp = @fopen($endpoint, 'rb', false, $ctx);
     if (!$fp) {
-        throw new \Exception("Problem with $endpoint, $php_errormsg");
+        throw new \Exception("Problem with $endpoint, " . (error_get_last()['message'] ?? ''));
     }
     $response = @stream_get_contents($fp);
     if ($response === false) {
-        throw new \Exception("Problem reading data from $endpoint, $php_errormsg");
+        throw new \Exception("Problem reading data from $endpoint, " . (error_get_last()['message'] ?? ''));
     }
     return $response;
 }
