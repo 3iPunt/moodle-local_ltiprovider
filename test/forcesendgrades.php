@@ -63,7 +63,7 @@ if ( empty( $toolid ) ) {
 
 $log = array();
 
-if ( $selected_users && strlen( $user_force_grade ) == 0 ) {
+if ( $selected_users && strlen( (string) $user_force_grade ) == 0 ) {
 	$log[] = s( " Error, there are not selected users" );
 } else {
 

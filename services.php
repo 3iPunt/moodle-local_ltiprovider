@@ -79,7 +79,7 @@ if ($context->valid) {
 
     // Are we creating a new context (that means a new course tool)?
     if ($service == 'create_context') {
-        $custom_context_template  = $context->info['custom_context_template'];
+        $custom_context_template  = $context->info['custom_context_template'] ?? '';
 
         if (!$tplcourse = $DB->get_record('course', array('idnumber' => $custom_context_template), '*', IGNORE_MULTIPLE)) {
             print_error('invalidtplcourse', 'local_ltiprovider');
@@ -102,7 +102,7 @@ if ($context->valid) {
         // Create the tool that provide the full course.
         $tool = local_ltiprovider_create_tool($course->id, $coursecontext->id, $context);
 
-        $username = local_ltiprovider_create_username($context->info['oauth_consumer_key'], $context->info['user_id']);
+        $username = local_ltiprovider_create_username($context->info['oauth_consumer_key'] ?? '', $context->info['user_id'] ?? '');
         $userrestoringid = $DB->get_field('user', 'id', array('username' => $username));
 
         // Duplicate course + users.
@@ -112,8 +112,8 @@ if ($context->valid) {
         echo json_encode($course);
 
     } else if ($service == 'duplicate_resource') {
-        $idnumber = $context->info['custom_resource_link_copy_id'];
-        $resource_link_id = $context->info['resource_link_id'];
+        $idnumber = $context->info['custom_resource_link_copy_id'] ?? '';
+        $resource_link_id = $context->info['resource_link_id'] ?? '';
 
         if (!$tool) {
             print_error('missingrequiredtool', 'local_ltiprovider');

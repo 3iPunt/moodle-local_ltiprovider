@@ -75,7 +75,7 @@ function local_ltiprovider_create_service_body( $source, $grade ) {
  */
 function local_ltiprovider_create_username( $consumerkey, $ltiuserid ) {
 
-    if ( strlen( $ltiuserid ) > 0 and strlen( $consumerkey ) > 0 ) {
+    if ( strlen( (string) $ltiuserid ) > 0 and strlen( (string) $consumerkey ) > 0 ) {
         $userkey = $consumerkey . ':' . $ltiuserid;
     } else {
         $userkey = false;
@@ -295,13 +295,13 @@ function local_ltiprovider_get_new_course_info( $field, $context, $show_error_on
             $info = !empty($context->info['context_label']) ? $context->info['context_label'] : '';
             break;
         case '3':
-            $info = $context->info['oauth_consumer_key'] . ':' . $context->info['context_id'];
+            $info = ( $context->info['oauth_consumer_key'] ?? '' ) . ':' . ( $context->info['context_id'] ?? '' );
             break;
         case '4':
-            $info = $context->info['oauth_consumer_key'] . ':' . $context->info['context_title'];
+            $info = ( $context->info['oauth_consumer_key'] ?? '' ) . ':' . ( $context->info['context_title'] ?? '' );
             break;
         case '5':
-            $info = $context->info['oauth_consumer_key'] . ':' . $context->info['context_label'];
+            $info = ( $context->info['oauth_consumer_key'] ?? '' ) . ':' . ( $context->info['context_label'] ?? '' );
             break;
         case '6':
             $info = local_ltiprovider_get_custom_new_course_info( $field, $context, $show_error_on_empty);
@@ -621,7 +621,7 @@ function local_ltiprovider_duplicate_course(
 
             // Enrol the user.
             if ( $tool = $DB->get_record( 'local_ltiprovider', array( 'contextid' => $newcoursecontextid->id ) ) ) {
-                $roles        = strtolower( $context->info['roles'] );
+                $roles        = strtolower( $context->info['roles'] ?? '' );
                 $isInstructor = false;
                 if ( ! ( strpos( $roles, "instructor" ) === false ) )
                     $isInstructor = true;
@@ -1130,11 +1130,11 @@ function local_ltiprovier_do_grades_sync( $tool, $users, $timenow, $force_send =
 
                 $user_count = $user_count + 1;
                 // This can happen is the sync process has an unexpected error
-                if ( strlen( $user->serviceurl ) < 1 ) {
+                if ( strlen( (string) $user->serviceurl ) < 1 ) {
                     $log[] = "   Empty serviceurl";
                     continue;
                 }
-                if ( strlen( $user->sourceid ) < 1 ) {
+                if ( strlen( (string) $user->sourceid ) < 1 ) {
                     $log[] = "   Empty sourceid";
                     continue;
                 }
@@ -1198,7 +1198,7 @@ function local_ltiprovier_do_grades_sync( $tool, $users, $timenow, $force_send =
                         }
                     }
 
-                    if ( $grade === false || $grade === null || strlen( $grade ) < 1 ) {
+                    if ( $grade === false || $grade === null || strlen( (string) $grade ) < 1 ) {
                         $log[] = "   Invalid grade $grade";
                         continue;
                     }
@@ -1233,7 +1233,7 @@ function local_ltiprovier_do_grades_sync( $tool, $users, $timenow, $force_send =
                         }
 
                         // TODO - Check for errors in $retval in a correct way (parsing xml)
-                        if ( strpos( strtolower( $response ), 'success' ) !== false ) {
+                        if ( strpos( strtolower( (string) $response ), 'success' ) !== false ) {
                             $do_update_last_sync = true;
 
                             $DB->set_field( 'local_ltiprovider_user', 'lastsync', $timenow,

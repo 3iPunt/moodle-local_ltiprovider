@@ -39,7 +39,7 @@ $lifetime = 60*60*24*3;
 
 $css = '';
 
-if ($tool->hidepageheader or $SESSION->ltiprovider->hidepageheader) {
+if ($tool->hidepageheader or ($SESSION->ltiprovider->hidepageheader ?? null)) {
     $css .= '
     #page-header{
      display: none;
@@ -50,14 +50,14 @@ if ($tool->hidepageheader or $SESSION->ltiprovider->hidepageheader) {
     }
     ';
 }
-if ($tool->hidepagefooter or $SESSION->ltiprovider->hidepagefooter) {
+if ($tool->hidepagefooter or ($SESSION->ltiprovider->hidepagefooter ?? null)) {
     $css .= '
     #page-footer{
      display: none;
     }
     ';
 }
-if ($tool->hideleftblocks or $SESSION->ltiprovider->hideleftblocks) {
+if ($tool->hideleftblocks or ($SESSION->ltiprovider->hideleftblocks ?? null)) {
     $css .= '
     #region-pre .block, #block-region-side-pre .block{
      display: none;
@@ -70,7 +70,7 @@ if ($tool->hideleftblocks or $SESSION->ltiprovider->hideleftblocks) {
     }
     ';
 }
-if ($tool->hiderightblocks or $SESSION->ltiprovider->hiderightblocks) {
+if ($tool->hiderightblocks or ($SESSION->ltiprovider->hiderightblocks ?? null)) {
     $css .= '
     #region-post, #block-region-side-post {
      display: none;
@@ -78,12 +78,12 @@ if ($tool->hiderightblocks or $SESSION->ltiprovider->hiderightblocks) {
     ';
 }
 
-if ($tool->customcss or $SESSION->ltiprovider->customcss) {
+if ($tool->customcss or ($SESSION->ltiprovider->customcss ?? null)) {
 
     $css .= $tool->customcss;
 
-    if ($SESSION->ltiprovider->customcss and $SESSION->ltiprovider->customcss != $tool->customcss) {
-        $css .= $SESSION->ltiprovider->customcss;
+    if (($SESSION->ltiprovider->customcss ?? null) and ($SESSION->ltiprovider->customcss ?? null) != $tool->customcss) {
+        $css .= ($SESSION->ltiprovider->customcss ?? null);
     }
 }
 

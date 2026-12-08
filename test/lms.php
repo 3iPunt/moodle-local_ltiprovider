@@ -62,26 +62,26 @@ require_once("../ims-blti/blti_util.php");
       );
 
   foreach ($lmsdata as $k => $val ) {
-      if ( $_POST[$k] && strlen($_POST[$k]) > 0 ) {
+      if ( !empty($_POST[$k]) && strlen($_POST[$k]) > 0 ) {
           $lmsdata[$k] = $_POST[$k];
       }
   }
 
   $cur_url = curPageURL();
-  $key = $_REQUEST["key"];
+  $key = $_REQUEST["key"] ?? null;
   if ( ! $key ) $key = "12345";
-  $secret = $_REQUEST["secret"];
+  $secret = $_REQUEST["secret"] ?? null;
   if ( ! $secret ) $secret = "secret";
-  $endpoint = $_REQUEST["endpoint"];
+  $endpoint = $_REQUEST["endpoint"] ?? null;
 
   if ( ! $endpoint ) $endpoint = str_replace("test/lms.php","tool.php",$cur_url);
 
-  $urlformat = $_REQUEST["format"];
+  $urlformat = $_REQUEST["format"] ?? null;
   $urlformat = ( $urlformat != 'XML' );
   $tool_consumer_instance_guid = $lmsdata['tool_consumer_instance_guid'];
   $tool_consumer_instance_description = $lmsdata['tool_consumer_instance_description'];
 
-  $xmldesc = str_replace("\\\"","\"",$_REQUEST["xmldesc"]);
+  $xmldesc = str_replace("\\\"","\"",$_REQUEST["xmldesc"] ?? "");
   if ( ! $xmldesc ) $xmldesc = $default_desc;
 ?>
 <script language="javascript">
@@ -144,7 +144,7 @@ function lmsdataToggle() {
 
   // Cleanup parms before we sign
   foreach( $parms as $k => $val ) {
-    if (strlen(trim($parms[$k]) ) < 1 ) {
+    if (strlen(trim((string) $parms[$k]) ) < 1 ) {
        unset($parms[$k]);
     }
   }
