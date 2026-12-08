@@ -9,27 +9,20 @@
       return $pageURL;
    }
 
-  // Warning - this is n-squared for large files
   function zip_open_and_read_entry($file_name, $zip_file) {
-    if ( ! function_exists('zip_open' ) ) {
-       echo("<!-- zip_open is not supported in this PHP -->\n");
+    if ( ! class_exists('ZipArchive') ) {
+       echo("<!-- ZipArchive is not supported in this PHP -->\n");
        return;
     }
 
-    $zip = zip_open($file_name);
-    if (! is_resource($zip)) return;
+    $zip = new ZipArchive();
+    if ( $zip->open($file_name) !== true ) return;
 
-    while ($zip_entry = zip_read($zip)) {
-        if ( zip_entry_name($zip_entry) != $zip_file ) continue;
-        if (zip_entry_open($zip, $zip_entry, "r")) {
-            $buf = zip_entry_read($zip_entry, zip_entry_filesize($zip_entry));
-            zip_entry_close($zip_entry);
-            zip_close($zip);
-            return $buf;
-        }
-     }
-     zip_close($zip);
-   }
+    $buf = $zip->getFromName($zip_file);
+    $zip->close();
+    if ( $buf === false ) return;
+    return $buf;
+  }
 
 $default_desc = str_replace("CUR_URL", str_replace("lms.php", "tool.php", curPageURL()), 
 '<?xml version="1.0" encoding="UTF-8"?>
