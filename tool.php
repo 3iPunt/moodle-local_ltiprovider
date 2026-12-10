@@ -121,7 +121,7 @@ if ($context->valid) {
         $rolesallowedcreatecontexts = get_config('local_ltiprovider', 'rolesallowedcreatecontexts');
         if ($rolesallowedcreatecontexts) {
             $rolesallowedcreatecontexts = explode(',', strtolower($rolesallowedcreatecontexts));
-            $roles = explode(',', strtolower($context->info['roles']));
+            $roles = explode(',', strtolower($context->info['roles'] ?? ''));
 
             foreach ($roles as $rol) {
                 if (in_array($rol, $rolesallowedcreatecontexts)) {
@@ -169,7 +169,7 @@ if ($context->valid) {
 
             // Are we using another course as template?
             // We have a setting for storing courses to be restored when the cron job is executed.
-            $custom_context_template  = $context->info['custom_context_template'];
+            $custom_context_template  = $context->info['custom_context_template'] ?? '';
             $tplcourse = $DB->get_record('course', array('idnumber' => $custom_context_template), '*', IGNORE_MULTIPLE);
 
             if ($custom_context_template and $tplcourse) {
@@ -344,7 +344,7 @@ if ($context->valid) {
         $courseid = $moodlecontext->instanceid;
         $urltogo = $CFG->wwwroot.'/course/view.php?id='.$courseid;
         // Check if we have to redirect to a specific module in the course.
-        $resource_link_id               = $context->info['resource_link_id'];
+        $resource_link_id               = $context->info['resource_link_id'] ?? '';
         if ($resource_link_id) {
             if ($cm = $DB->get_record('course_modules', array('idnumber' => $resource_link_id, 'course' => $courseid), '*', IGNORE_MULTIPLE)) {
                 if ($cm = get_coursemodule_from_id(false, $cm->id, $courseid)) {
@@ -366,11 +366,11 @@ if ($context->valid) {
 		            }
 	            } else {
 
-		            $resource_link_title       = $context->info['resource_link_title'];
+		            $resource_link_title       = $context->info['resource_link_title'] ?? '';
 		            $resource_link_description = ( isset( $context->info['resource_link_description'] ) ) ? $context->info['resource_link_description'] : false;
 		            $resource_link_type        = ( isset( $context->info['custom_resource_link_type'] ) ) ? $context->info['custom_resource_link_type'] : false;
 		            if ( ! $resource_link_title ) {
-			            $resource_link_title = $context->info['custom_resource_link_title'];
+			            $resource_link_title = $context->info['custom_resource_link_title'] ?? '';
 		            }
 		            if ( ! $resource_link_description && isset( $context->info['custom_resource_link_description'] ) ) {
 			            $resource_link_description = $context->info['custom_resource_link_description'];
@@ -383,7 +383,7 @@ if ($context->valid) {
 			            $rolesallowedcreateresources = get_config( 'local_ltiprovider', 'rolesallowedcreateresources' );
 			            if ( $rolesallowedcreateresources ) {
 				            $rolesallowedcreateresources = explode( ',', strtolower( $rolesallowedcreateresources ) );
-				            $roles                       = explode( ',', strtolower( $context->info['roles'] ) );
+				            $roles                       = explode( ',', strtolower( $context->info['roles'] ?? '' ) );
 				            $cancreate                   = false;
 
 				            foreach ( $roles as $rol ) {
@@ -484,7 +484,7 @@ if ($context->valid) {
         // TODO Improve these checks
         $userlog->serviceurl = $serviceurl;
         $userlog->sourceid = $sourceid;
-        $userlog->consumerkey = $context->info['oauth_consumer_key'];
+        $userlog->consumerkey = $context->info['oauth_consumer_key'] ?? '';
         // TODO Do not store secret here
         $userlog->consumersecret = $secret;
         $userlog->lastsync = 0;

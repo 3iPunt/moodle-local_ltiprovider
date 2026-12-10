@@ -14,6 +14,7 @@ class OAuthException extends \Exception {
 class OAuthConsumer {
   public $key;
   public $secret;
+  public $callback_url;
 
   function __construct($key, $secret, $callback_url=NULL) {
     $this->key = $key;
@@ -126,7 +127,7 @@ class OAuthSignatureMethod_RSA_SHA1 extends OAuthSignatureMethod {
     // (3) some sort of specific discovery code based on request
     //
     // either way should return a string representation of the certificate
-    throw Exception("fetch_public_cert not implemented");
+    throw new \Exception("fetch_public_cert not implemented");
   }
 
   protected function fetch_private_cert(&$request) {
@@ -150,8 +151,8 @@ class OAuthSignatureMethod_RSA_SHA1 extends OAuthSignatureMethod {
     // Sign using the key
     $ok = openssl_sign($base_string, $signature, $privatekeyid);
 
-    // Release the key resource
-    openssl_free_key($privatekeyid);
+    // Release the key (freed automatically since PHP 8.0)
+    unset($privatekeyid);
 
     return base64_encode($signature);
   }
@@ -170,8 +171,8 @@ class OAuthSignatureMethod_RSA_SHA1 extends OAuthSignatureMethod {
     // Check the computed signature against the one passed in the query
     $ok = openssl_verify($base_string, $decoded_sig, $publickeyid);
 
-    // Release the key resource
-    openssl_free_key($publickeyid);
+    // Release the key (freed automatically since PHP 8.0)
+    unset($publickeyid);
 
     return $ok == 1;
   }
@@ -609,7 +610,7 @@ class OAuthServer {
   private function check_timestamp($timestamp) {
     // verify that timestamp is recentish
     $now = time();
-    if ($now - $timestamp > $this->timestamp_threshold) {
+    if ($now - (int) $timestamp > $this->timestamp_threshold) {
       throw new OAuthException(
         "Expired timestamp, yours $timestamp, ours $now"
       );

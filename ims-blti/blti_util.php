@@ -25,7 +25,7 @@ use moodle\local\ltiprovider as ltiprovider;
 
   function validateDescriptor($descriptor)
   {
-    $xml = new SimpleXMLElement($xmldata);
+    $xml = new SimpleXMLElement($descriptor);
     if ( ! $xml ) {
        echo("Error parsing Descriptor XML\n");
        return;
@@ -65,7 +65,7 @@ use moodle\local\ltiprovider as ltiprovider;
   }
 
 function local_ltiprovider_split_custom_parameters($customstr) {
-    $lines = preg_split("/[\n;]/",$customstr);
+    $lines = preg_split("/[\n;]/",(string) $customstr);
     $retval = array();
     foreach ($lines as $line){
         $pos = strpos($line,"=");
@@ -149,10 +149,10 @@ function postLaunchHTML($newparms, $endpoint, $debug=false, $iframeattr=false) {
     } else {
         $r = "<form action=\"".$endpoint."\" name=\"ltiLaunchForm\" id=\"ltiLaunchForm\" method=\"post\" encType=\"application/x-www-form-urlencoded\">\n" ;
     }
-    $submit_text = $newparms['ext_submit'];
+    $submit_text = $newparms['ext_submit'] ?? '';
     foreach($newparms as $key => $value ) {
         $key = htmlspecialchars($key);
-        $value = htmlspecialchars($value);
+        $value = htmlspecialchars((string) $value);
         if ( $key == "ext_submit" ) {
             $r .= "<input type=\"submit\" name=\"";
         } else {
@@ -185,7 +185,7 @@ function postLaunchHTML($newparms, $endpoint, $debug=false, $iframeattr=false) {
         $r .=  "<b>".get_stringIMS("basiclti_parameters","basiclti")."</b><br/>\n";
         foreach($newparms as $key => $value ) {
             $key = htmlspecialchars($key);
-            $value = htmlspecialchars($value);
+            $value = htmlspecialchars((string) $value);
             $r .= "$key = $value<br/>\n";
         }
         $r .= "&nbsp;<br/>\n";
@@ -228,6 +228,7 @@ function do_post_request($url, $data, $optional_headers = null)
               'content' => $data
             ));
     
+  $header = '';
   if ($optional_headers !== null) {
      $header = $optional_headers . "\r\n";
   }
@@ -236,12 +237,11 @@ function do_post_request($url, $data, $optional_headers = null)
   $ctx = stream_context_create($params);
   $fp = @fopen($url, 'rb', false, $ctx);
   if (!$fp) {
-    echo @stream_get_contents($fp);
-    throw new Exception("Problem with $url, $php_errormsg");
+    throw new Exception("Problem with $url, " . (error_get_last()['message'] ?? ''));
   }
   $response = @stream_get_contents($fp);
   if ($response === false) {
-    throw new Exception("Problem reading data from $url, $php_errormsg");
+    throw new Exception("Problem reading data from $url, " . (error_get_last()['message'] ?? ''));
   }
   return $response;
 }

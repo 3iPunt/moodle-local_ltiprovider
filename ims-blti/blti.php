@@ -8,9 +8,10 @@ use moodle\local\ltiprovider as ltiprovider;
 // Returns true if this is a Basic LTI message
 // with minimum values to meet the protocol
 function is_basic_lti_request() {
-   $good_message_type = $_REQUEST["lti_message_type"] == "basic-lti-launch-request";
-   $good_lti_version = ($_REQUEST["lti_version"] == "LTI-1p0" or $_REQUEST["lti_version"] == "LTI-1.0");
-   $resource_link_id = $_REQUEST["resource_link_id"];
+   $good_message_type = ($_REQUEST["lti_message_type"] ?? null) == "basic-lti-launch-request";
+   $lti_version = $_REQUEST["lti_version"] ?? null;
+   $good_lti_version = ($lti_version == "LTI-1p0" or $lti_version == "LTI-1.0");
+   $resource_link_id = $_REQUEST["resource_link_id"] ?? null;
    if ($good_message_type and $good_lti_version and isset($resource_link_id) ) return(true);
    return false;
 }
@@ -37,11 +38,11 @@ class BLTI {
             if ( $usesession === false ) return;
 
             if ( strlen(session_id()) > 0 ) {
-                $row = $_SESSION['_basiclti_lti_row'];
+                $row = $_SESSION['_basiclti_lti_row'] ?? null;
                 if ( isset($row) ) $this->row = $row;
-                $context_id = $_SESSION['_basiclti_lti_context_id'];
+                $context_id = $_SESSION['_basiclti_lti_context_id'] ?? null;
                 if ( isset($context_id) ) $this->context_id = $context_id;
-                $info = $_SESSION['_basic_lti_context'];
+                $info = $_SESSION['_basic_lti_context'] ?? null;
                 if ( isset($info) ) {
                     $this->info = $info;
                     $this->valid = true;
@@ -140,7 +141,7 @@ class BLTI {
     }
 
     function isInstructor() {
-        $roles = $this->info['roles'];
+        $roles = $this->info['roles'] ?? '';
         $roles = strtolower($roles);
         if ( ! ( strpos($roles,"instructor") === false ) ) return true;
         if ( ! ( strpos($roles,"administrator") === false ) ) return true;
@@ -149,7 +150,7 @@ class BLTI {
 
     function getUserEmail() {
         # set default email in the event privacy settings don't pass in email.
-        $email = md5($this->info['user_id']) . "@ltiuser.com";
+        $email = md5($this->info['user_id'] ?? '') . "@ltiuser.com";
         if ( !empty($this->info['lis_person_contact_email_primary']) ) $email = $this->info['lis_person_contact_email_primary'];
         # Sakai Hack
         if ( !empty($this->info['lis_person_contact_emailprimary']) ) $email = $this->info['lis_person_contact_emailprimary'];
@@ -158,9 +159,9 @@ class BLTI {
 
     function getUserShortName() {
         $email = $this->getUserEmail();
-        $givenname = $this->info['lis_person_name_given'];
-        $familyname = $this->info['lis_person_name_family'];
-        $fullname = $this->info['lis_person_name_full'];
+        $givenname = $this->info['lis_person_name_given'] ?? '';
+        $familyname = $this->info['lis_person_name_family'] ?? '';
+        $fullname = $this->info['lis_person_name_full'] ?? '';
         if ( strlen($email) > 0 ) return $email;
         if ( strlen($givenname) > 0 ) return $givenname;
         if ( strlen($familyname) > 0 ) return $familyname;
@@ -168,64 +169,64 @@ class BLTI {
     }
 
     function getUserName() {
-        $givenname = $this->info['lis_person_name_given'];
-        $familyname = $this->info['lis_person_name_family'];
-        $fullname = $this->info['lis_person_name_full'];
+        $givenname = $this->info['lis_person_name_given'] ?? '';
+        $familyname = $this->info['lis_person_name_family'] ?? '';
+        $fullname = $this->info['lis_person_name_full'] ?? '';
         if ( strlen($fullname) > 0 ) return $fullname;
-        if ( strlen($familyname) > 0 and strlen($givenname) > 0 ) return $givenname + $familyname;
+        if ( strlen($familyname) > 0 and strlen($givenname) > 0 ) return $givenname . ' ' . $familyname;
         if ( strlen($givenname) > 0 ) return $givenname;
         if ( strlen($familyname) > 0 ) return $familyname;
         return $this->getUserEmail();
     }
 
     function getUserKey() {
-        $oauth = $this->info['oauth_consumer_key'];
-        $id = $this->info['user_id'];
+        $oauth = $this->info['oauth_consumer_key'] ?? '';
+        $id = $this->info['user_id'] ?? '';
         if ( strlen($id) > 0 and strlen($oauth) > 0 ) return $oauth . ':' . $id;
         return false;
     }
 
     function getUserImage() {
-        $image = $this->info['user_image'];
+        $image = $this->info['user_image'] ?? '';
         if ( strlen($image) > 0 ) return $image;
         $email = $this->getUserEmail();
         if ( $email === false ) return false;
         $size = 40;
-        $grav_url = $_SERVER['HTTPS'] ? 'https://' : 'http://';
+        $grav_url = !empty($_SERVER['HTTPS']) ? 'https://' : 'http://';
         $grav_url = $grav_url . "www.gravatar.com/avatar.php?gravatar_id=".md5( strtolower($email) )."&size=".$size;
         return $grav_url;
     }
 
     function getResourceKey() {
-        $oauth = $this->info['oauth_consumer_key'];
-        $id = $this->info['resource_link_id'];
+        $oauth = $this->info['oauth_consumer_key'] ?? '';
+        $id = $this->info['resource_link_id'] ?? '';
         if ( strlen($id) > 0 and strlen($oauth) > 0 ) return $oauth . ':' . $id;
         return false;
     }
 
     function getResourceTitle() {
-        $title = $this->info['resource_link_title'];
+        $title = $this->info['resource_link_title'] ?? '';
         if ( strlen($title) > 0 ) return $title;
         return false;
     }
 
     function getConsumerKey() {
-        $oauth = $this->info['oauth_consumer_key'];
+        $oauth = $this->info['oauth_consumer_key'] ?? '';
         return $oauth;
     }
 
     function getCourseKey() {
         if ( $this->context_id ) return $this->context_id;
-        $oauth = $this->info['oauth_consumer_key'];
-        $id = $this->info['context_id'];
+        $oauth = $this->info['oauth_consumer_key'] ?? '';
+        $id = $this->info['context_id'] ?? '';
         if ( strlen($id) > 0 and strlen($oauth) > 0 ) return $oauth . ':' . $id;
         return false;
     }
 
     function getCourseName() {
-        $label = $this->info['context_label'];
-        $title = $this->info['context_title'];
-        $id = $this->info['context_id'];
+        $label = $this->info['context_label'] ?? '';
+        $title = $this->info['context_title'] ?? '';
+        $id = $this->info['context_id'] ?? '';
         if ( strlen($label) > 0 ) return $label;
         if ( strlen($title) > 0 ) return $title;
         if ( strlen($id) > 0 ) return $id;
@@ -236,7 +237,7 @@ class BLTI {
     function redirect() {
             $host = $_SERVER['HTTP_HOST'];
             $uri = $_SERVER['PHP_SELF'];
-            $location = $_SERVER['HTTPS'] ? 'https://' : 'http://';
+            $location = !empty($_SERVER['HTTPS']) ? 'https://' : 'http://';
             $location = $location . $host . $uri;
             $location = $this->addSession($location);
             header("Location: $location");
