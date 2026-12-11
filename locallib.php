@@ -703,7 +703,7 @@ function local_ltiprovider_duplicate_module( $cmid, $courseid, $newidnumber, $lt
 
     if ( ! plugin_supports( 'mod', $cm->modname, FEATURE_BACKUP_MOODLE2 ) ) {
         $url = course_get_url( $course, $cm->sectionnum );
-        print_error( 'duplicatenosupport', 'error', $url );
+        throw new moodle_exception('duplicatenosupport', 'error', $url );
     }
 
     // backup the activity

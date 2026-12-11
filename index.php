@@ -30,14 +30,14 @@ require_once($CFG->dirroot.'/local/ltiprovider/lib.php');
 $courseid = required_param('courseid', PARAM_INT);
 
 if (! ($course = $DB->get_record('course', array('id'=>$courseid)))) {
-    print_error('invalidcourseid', 'error');
+    throw new moodle_exception('invalidcourseid', 'error');
 }
 
 $PAGE->set_url('/local/ltiprovider/index.php', array('courseid' => $courseid));
 
 context_helper::preload_course($course->id);
 if (!$context = context_course::instance($course->id)) {
-    print_error('nocontext');
+    throw new moodle_exception('nocontext');
 }
 
 require_login($course);
