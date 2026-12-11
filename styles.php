@@ -28,11 +28,11 @@ require_once(dirname(__FILE__) . '/../../config.php');
 $toolid = required_param('id', PARAM_INT);
 
 if (! ($tool = $DB->get_record('local_ltiprovider', array('id'=>$toolid)))) {
-    print_error('invalidtoolid', 'local_ltiprovider');
+    throw new moodle_exception('invalidtoolid', 'local_ltiprovider');
 }
 
 if ($tool->disabled) {
-    print_error('tooldisabled', 'local_ltiprovider');
+    throw new moodle_exception('tooldisabled', 'local_ltiprovider');
 }
 
 $lifetime = 60*60*24*3;

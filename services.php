@@ -39,14 +39,14 @@ if (isset($newinfo['custom_lti_message_encoded_base64']) and $newinfo['custom_lt
 if (!$toolid and $lticontextid) {
     // Check if there is more that one course for this LTI context id.
     if ($DB->count_records('course', array('idnumber' => $lticontextid)) > 1) {
-        print_error('cantdeterminecontext', 'local_ltiprovider');
+        throw new moodle_exception('cantdeterminecontext', 'local_ltiprovider');
     }
 
     if ($course = $DB->get_record('course', array('idnumber' => $lticontextid))) {
         // Look for a course created for this LTI context id.
         if ($coursecontext = context_course::instance($course->id)) {
             if ($DB->count_records('local_ltiprovider', array('contextid' => $coursecontext->id)) > 1) {
-                print_error('cantdeterminecontext', 'local_ltiprovider');
+                throw new moodle_exception('cantdeterminecontext', 'local_ltiprovider');
             }
             $toolid = $DB->get_field('local_ltiprovider', 'id', array('contextid' => $coursecontext->id));
         }
@@ -57,7 +57,7 @@ $secret = '';
 // If we dont receive a request for a specific tool, we use the global shared secret.
 if ($tool = $DB->get_record('local_ltiprovider', array('id' => $toolid))) {
     if ($tool->disabled) {
-        print_error('tooldisabled', 'local_ltiprovider');
+        throw new moodle_exception('tooldisabled', 'local_ltiprovider');
     }
     $secret = $tool->secret;
 } else {
@@ -65,7 +65,7 @@ if ($tool = $DB->get_record('local_ltiprovider', array('id' => $toolid))) {
 }
 
 if (!$secret) {
-    print_error('invalidtoolid', 'local_ltiprovider');
+    throw new moodle_exception('invalidtoolid', 'local_ltiprovider');
 }
 
 // Do not set session, do not redirect.
@@ -82,7 +82,7 @@ if ($context->valid) {
         $custom_context_template  = $context->info['custom_context_template'] ?? '';
 
         if (!$tplcourse = $DB->get_record('course', array('idnumber' => $custom_context_template), '*', IGNORE_MULTIPLE)) {
-            print_error('invalidtplcourse', 'local_ltiprovider');
+            throw new moodle_exception('invalidtplcourse', 'local_ltiprovider');
         }
 
         require_once("$CFG->dirroot/course/lib.php");
@@ -116,19 +116,19 @@ if ($context->valid) {
         $resource_link_id = $context->info['resource_link_id'] ?? '';
 
         if (!$tool) {
-            print_error('missingrequiredtool', 'local_ltiprovider');
+            throw new moodle_exception('missingrequiredtool', 'local_ltiprovider');
         }
 
         if (! $context = $DB->get_record('context', array('id' => $tool->contextid))) {
-            print_error("invalidcontext");
+            throw new moodle_exception("invalidcontext");
         }
 
         if ($context->contextlevel != CONTEXT_COURSE) {
-            print_error('invalidtypetool', 'local_ltiprovider');
+            throw new moodle_exception('invalidtypetool', 'local_ltiprovider');
         }
 
         if (!$cm = $DB->get_record('course_modules', array('idnumber' => $idnumber), '*', IGNORE_MULTIPLE)) {
-            print_error('invalidresourcecopyid', 'local_ltiprovider');
+            throw new moodle_exception('invalidresourcecopyid', 'local_ltiprovider');
         }
 
         $courseid = $context->instanceid;

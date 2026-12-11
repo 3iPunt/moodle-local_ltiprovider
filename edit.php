@@ -36,7 +36,7 @@ $show = optional_param('show', 0, PARAM_INT);
 
 if ($id > 0) {
     if (! ($tool = $DB->get_record('local_ltiprovider', array('id'=>$id)))) {
-        print_error('invalidtoolid', 'local_ltiprovider');
+        throw new moodle_exception('invalidtoolid', 'local_ltiprovider');
     }
     $courseid = $tool->courseid;
 } else {
@@ -46,14 +46,14 @@ if ($id > 0) {
 }
 
 if (! ($course = $DB->get_record('course', array('id'=>$courseid)))) {
-    print_error('invalidcourseid', 'error');
+    throw new moodle_exception('invalidcourseid', 'error');
 }
 
 $PAGE->set_url('/local/ltiprovider/edit.php', array('id' => $id, 'courseid' => $courseid));
 
 context_helper::preload_course($course->id);
 if (!$context = context_course::instance($course->id)) {
-    print_error('nocontext');
+    throw new moodle_exception('nocontext');
 }
 
 require_login($course);
